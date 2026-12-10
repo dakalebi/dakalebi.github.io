@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import worker from '../src/index.js';
-import { upstreamUrl } from '../src/upstream.js';
+import { isImagePath, upstreamUrl } from '../src/upstream.js';
 
 const HOST = 'https://dakalebi-media.example.workers.dev';
 const FILE = '/tvseries/series_1/season_16/episode_75/d3c68e02-f688-47c7-ab3f-35681de7134d.mp4';
@@ -38,22 +38,57 @@ test('keeps the file name encoded as the browser sent it', () => {
   );
 });
 
-test('relays only mp4 paths under /media/', () => {
+test('relays only videos and stills under /media/', () => {
   for (const path of [
     '/',
     '/media/',
     '/media',
     FILE,
-    '/media/tvseries/a.jpg',
+    '/media/tvseries/a.gif',
+    '/media/tvseries/a.svg',
+    '/media/tvseries/a.html',
     '/media/tvseries/a.mp4.html',
+    '/media/tvseries/a.jpg.html',
+    '/media/tvseries/a.',
     '/media//evil.example/a.mp4',
     '/media/tvseries/../a.mp4',
-    '/media/./a.mp4',
+    '/media/./a.jpg',
     '/playlist.m3u',
   ]) {
     assert.equal(upstreamUrl(path), null, path);
   }
-  assert.equal(upstreamUrl('/media/tvseries/A.MP4'), 'http://cdn.formula.ge/tvseries/A.MP4');
+  for (const name of ['A.MP4', 'a.jpg', 'a.JPG', 'a.jpeg', 'a.png', 'a.webp']) {
+    assert.equal(upstreamUrl(`/media/tvseries/${name}`), `http://cdn.formula.ge/tvseries/${name}`, name);
+  }
+});
+
+test('relays a video at the CDN root, where many season 15 and 16 files are', () => {
+  assert.equal(
+    upstreamUrl('/media/b71c_1000000_16_01_Georgian_300.mp4'),
+    'http://cdn.formula.ge/b71c_1000000_16_01_Georgian_300.mp4',
+  );
+});
+
+test('tells stills from videos', () => {
+  assert.equal(isImagePath('/media/tvseries/a.JPG'), true);
+  assert.equal(isImagePath('/media/tvseries/a.webp'), true);
+  assert.equal(isImagePath(`/media${FILE}`), false);
+});
+
+test('serves a still with its type and a day of browser caching', async () => {
+  const still = '/tvseries/series_1/season_15/episode_5/1fbb_n.jpg';
+  const calls = formula(new Response('jpg', {
+    status: 200,
+    headers: { 'content-type': 'image/jpeg', 'content-length': '3', 'cache-control': 'max-age=31536000' },
+  }));
+
+  const response = await request(`/media${still}`);
+
+  assert.equal(calls[0].url, `http://cdn.formula.ge${still}`);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'image/jpeg');
+  assert.equal(response.headers.get('cache-control'), 'private, max-age=86400');
+  assert.equal(await response.text(), 'jpg');
 });
 
 test('passes the byte range on and the partial answer back', async () => {
@@ -129,7 +164,7 @@ test('answers 502 when Formula fails or does not answer', async () => {
 test('answers 404 and 405 without calling Formula', async () => {
   const calls = formula(new Response('should not be called'));
 
-  assert.equal((await request('/media/tvseries/a.jpg')).status, 404);
+  assert.equal((await request('/media/tvseries/a.gif')).status, 404);
   assert.equal((await request('/')).status, 404);
   const post = await request(`/media${FILE}`, { method: 'POST' });
   assert.equal(post.status, 405);

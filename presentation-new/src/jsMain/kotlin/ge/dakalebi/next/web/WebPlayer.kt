@@ -4,7 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import ge.dakalebi.core.Log
-import ge.dakalebi.domain.service.playableVideoUrl
+import ge.dakalebi.domain.service.relayedMediaUrl
 import ge.dakalebi.domain.service.withStartFragment
 import ge.dakalebi.i18n.S
 import ge.dakalebi.next.player.AirPlayClock
@@ -279,9 +279,9 @@ class WebPlayer(private val toasts: ToastStore) {
     fun load(url: String, savedSeconds: Int, autoplay: Boolean) {
         if (url == loadedUrl) return
         val first = firstSource ?: (url to savedSeconds).also { firstSource = it }
-        // Through the relay while Formula's certificate is expired (see [playableVideoUrl]).
+        // Through the relay while Formula's certificate is expired (see [relayedMediaUrl]).
         // [loadedUrl] keeps Formula's own link.
-        val playable = playableVideoUrl(url)
+        val playable = relayedMediaUrl(url)
         val src = if (isAppleMobile && url == first.first) withStartFragment(playable, first.second) else playable
         loadedUrl = url
         video.src = src
@@ -289,9 +289,9 @@ class WebPlayer(private val toasts: ToastStore) {
         if (autoplay && pendingSeek == null) playSafely()
     }
 
-    /** The still shown before the first frame, or none. */
+    /** The still shown before the first frame, or none. Loaded through the relay, like the video. */
     fun setPoster(url: String?) {
-        if (url.isNullOrBlank()) video.removeAttribute("poster") else video.poster = url
+        if (url.isNullOrBlank()) video.removeAttribute("poster") else video.poster = relayedMediaUrl(url)
     }
 
     /** Nothing loaded: the element stops and lets its file go. */

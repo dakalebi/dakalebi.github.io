@@ -17,7 +17,7 @@ import ge.dakalebi.di.settings
 import ge.dakalebi.di.toasts
 import ge.dakalebi.domain.model.Episode
 import ge.dakalebi.domain.model.Setting
-import ge.dakalebi.domain.service.playableVideoUrl
+import ge.dakalebi.domain.service.relayedMediaUrl
 import ge.dakalebi.i18n.S
 import ge.dakalebi.i18n.caps
 import ge.dakalebi.next.components.QrCode
@@ -164,8 +164,8 @@ internal fun TvWatch(episodeId: String) {
     // Keyed, so the next episode gets a new element rather than this file's state.
     key(episode.id) {
         TvPlayer(
-            // Through the relay while Formula's certificate is expired (see [playableVideoUrl]).
-            src = playableVideoUrl(url),
+            // Through the relay while Formula's certificate is expired (see [relayedMediaUrl]).
+            src = relayedMediaUrl(url),
             sources = view.sources,
             quality = view.quality,
             onQualitySelected = { label ->
