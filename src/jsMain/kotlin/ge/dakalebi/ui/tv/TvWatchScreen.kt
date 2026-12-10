@@ -20,6 +20,7 @@ import ge.dakalebi.di.toasts
 import ge.dakalebi.domain.model.Episode
 import ge.dakalebi.domain.model.Setting
 import ge.dakalebi.domain.service.orderedQualityLabels
+import ge.dakalebi.domain.service.playableVideoUrl
 import ge.dakalebi.i18n.S
 import ge.dakalebi.i18n.caps
 import ge.dakalebi.presentation.Route
@@ -225,7 +226,8 @@ fun TvWatchScreen(episodeId: String) {
         // reusing one that still holds the previous file's state.
         key(episode.id) {
             TvVideoPlayer(
-                src = url,
+                // Through the relay while Formula's certificate is expired (see [playableVideoUrl]).
+                src = playableVideoUrl(url),
                 autoPlay = true,
                 sources = sources,
                 quality = quality,
