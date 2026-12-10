@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import ge.dakalebi.core.Log
+import ge.dakalebi.domain.service.playableVideoUrl
 import ge.dakalebi.domain.service.withStartFragment
 import ge.dakalebi.i18n.S
 import ge.dakalebi.next.player.AirPlayClock
@@ -278,7 +279,10 @@ class WebPlayer(private val toasts: ToastStore) {
     fun load(url: String, savedSeconds: Int, autoplay: Boolean) {
         if (url == loadedUrl) return
         val first = firstSource ?: (url to savedSeconds).also { firstSource = it }
-        val src = if (isAppleMobile && url == first.first) withStartFragment(url, first.second) else url
+        // Through the relay while Formula's certificate is expired (see [playableVideoUrl]).
+        // [loadedUrl] keeps Formula's own link.
+        val playable = playableVideoUrl(url)
+        val src = if (isAppleMobile && url == first.first) withStartFragment(playable, first.second) else playable
         loadedUrl = url
         video.src = src
         // A quality swap plays again from `loadedmetadata`, and only if it was playing.
