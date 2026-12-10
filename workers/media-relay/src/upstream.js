@@ -7,10 +7,20 @@
 export const MEDIA_PREFIX = '/media/';
 export const MEDIA_ORIGIN = 'http://cdn.formula.ge';
 
+/** Episode files. Some sit under `/tvseries/`, many at the root, so only the type counts. */
+const VIDEO = /\.mp4$/i;
+/** Episode stills, in every type the catalog uses (`.JPG` included). */
+const IMAGE = /\.(jpe?g|png|webp)$/i;
+
+/** Whether [pathname] is a still rather than a video. */
+export function isImagePath(pathname) {
+  return IMAGE.test(pathname);
+}
+
 /**
- * The upstream link for a request path, or null when the path is not an `.mp4`
- * under `/media/`. The path stays percent-encoded as the browser sent it, so a
- * file name with spaces reaches Formula as `%20`, the way a direct link would.
+ * The upstream link for a request path, or null when the path is not a video or
+ * a still under `/media/`. The path stays percent-encoded as the browser sent it,
+ * so a file name with spaces reaches Formula as `%20`, the way a direct link would.
  */
 export function upstreamUrl(pathname) {
   if (!pathname.startsWith(MEDIA_PREFIX)) return null;
@@ -18,6 +28,6 @@ export function upstreamUrl(pathname) {
   if (path === '/' || path.includes('//')) return null;
   const segments = path.split('/');
   if (segments.some((segment) => segment === '.' || segment === '..')) return null;
-  if (!/\.mp4$/i.test(path)) return null;
+  if (!VIDEO.test(path) && !IMAGE.test(path)) return null;
   return MEDIA_ORIGIN + path;
 }

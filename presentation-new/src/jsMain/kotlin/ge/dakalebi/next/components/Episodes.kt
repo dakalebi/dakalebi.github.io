@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import ge.dakalebi.core.formatDuration
 import ge.dakalebi.domain.model.Episode
 import ge.dakalebi.domain.model.WatchProgress
+import ge.dakalebi.domain.service.relayedMediaUrl
 import ge.dakalebi.i18n.S
 import kotlin.math.roundToInt
 import org.jetbrains.compose.web.dom.A
@@ -38,7 +39,8 @@ fun Thumb(episode: Episode, progress: Double? = null, attrs: ExtraAttrs? = null)
         attrs?.invoke(this)
     }) {
         if (url != null) {
-            Img(src = url, alt = "") {
+            // Through the relay while Formula's certificate is expired (see [relayedMediaUrl]).
+            Img(src = relayedMediaUrl(url), alt = "") {
                 classes("thumb-img")
                 attr("loading", "lazy")
                 attr("decoding", "async")

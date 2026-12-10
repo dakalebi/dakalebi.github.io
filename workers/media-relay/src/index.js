@@ -7,7 +7,7 @@
  * Browsers, AirPlay receivers and TVs all refuse the https link, and a page cannot
  * tell them to skip the check. The files still answer on plain http, but the site
  * is https, and browsers upgrade a plain http video back to https before loading
- * it. So the video goes through here instead:
+ * it. The same goes for the episode stills. So both go through here instead:
  *
  *   GET /media/tvseries/series_1/season_16/episode_75/<file>.mp4
  *   → http://cdn.formula.ge/tvseries/series_1/season_16/episode_75/<file>.mp4
@@ -15,16 +15,17 @@
  * The answer comes back from an https address with a valid certificate, byte
  * ranges and all, so seeking, the iPhone's player and AirPlay work as before.
  *
- * - **Formula's files only.** The upstream host is fixed and only `.mp4` paths
- *   are relayed, so this cannot fetch anything for anyone else.
+ * - **Formula's files only.** The upstream host is fixed and only `.mp4` videos
+ *   and `.jpg`, `.jpeg`, `.png` and `.webp` stills are relayed, so this cannot
+ *   fetch anything for anyone else.
  * - **Nothing is stored.** Every request goes to Formula, and Cloudflare's cache
- *   is told not to keep the answer.
- * - **Temporary.** The site sends video here only while `MEDIA_RELAY_ENDPOINT`
+ *   is told not to keep the answer. Browsers keep stills for a day.
+ * - **Temporary.** The site sends files here only while `MEDIA_RELAY_ENDPOINT`
  *   in `MediaRelay.kt` is set. Once Formula serves a valid certificate again,
  *   set it to `null` and delete this worker.
  */
 
-import { upstreamUrl } from './upstream.js';
+import { isImagePath, upstreamUrl } from './upstream.js';
 
 /** What the browser sends that decides which bytes, or whether any, come back. */
 const FORWARDED_REQUEST_HEADERS = ['range', 'if-range', 'if-none-match', 'if-modified-since'];
@@ -83,7 +84,8 @@ export default {
 
     const headers = pick(answer.headers, FORWARDED_RESPONSE_HEADERS);
     // The browser may keep it; Cloudflare's edge may not (see the file comment).
-    headers.set('cache-control', 'private, max-age=3600');
+    // A still never changes and a page shows dozens, so it is kept longer.
+    headers.set('cache-control', isImagePath(pathname) ? 'private, max-age=86400' : 'private, max-age=3600');
     headers.set('x-content-type-options', 'nosniff');
     return new Response(request.method === 'HEAD' ? null : answer.body, {
       status: answer.status,
