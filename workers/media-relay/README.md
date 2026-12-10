@@ -24,9 +24,10 @@ GET /media/tvseries/series_1/season_16/episode_75/<file>.mp4   (Range: bytes=0-1
 - **Nothing is stored.** Every request goes to Formula, and Cloudflare's cache is
   told not to keep the answer. The browser may cache it for an hour.
 
-The site sends video here while `MEDIA_RELAY_ENDPOINT` in
-`shared/src/commonMain/kotlin/ge/dakalebi/domain/service/MediaRelay.kt` is set to
-`https://dakalebi-media.bachanamosulishvili.workers.dev/media/`. Only links on
+The site sends video here while `MEDIA_RELAY_ENDPOINT` in `MediaRelay.kt`
+(package `ge.dakalebi.domain.service`: `:shared` on master, `:domain` on the
+redesign) is set to `https://dakalebi-media.bachanamosulishvili.workers.dev/media/`.
+Only links on
 `cdn.formula.ge` are rewritten. The stored links, "Open in VLC" and "Copy link"
 keep Formula's own address.
 
