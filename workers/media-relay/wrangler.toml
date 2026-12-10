@@ -1,0 +1,6 @@
+# Relays Formula's video while cdn.formula.ge has an expired certificate. See
+# README.md beside this file.
+name = "dakalebi-media"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
