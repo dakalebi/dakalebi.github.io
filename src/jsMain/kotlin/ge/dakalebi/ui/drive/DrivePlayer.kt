@@ -9,8 +9,8 @@ import ge.dakalebi.domain.model.Setting
 import ge.dakalebi.domain.service.COMPACT_SCREEN_MAX_QUALITY
 import ge.dakalebi.domain.service.PlaybackFailure
 import ge.dakalebi.domain.service.defaultQualityLabel
-import ge.dakalebi.domain.service.playableVideoUrl
 import ge.dakalebi.domain.service.playbackFailure
+import ge.dakalebi.domain.service.relayedMediaUrl
 import ge.dakalebi.domain.service.retryUrl
 import ge.dakalebi.domain.service.withStartFragment
 import ge.dakalebi.domain.usecase.ResolveEpisodeVideo
@@ -260,9 +260,9 @@ internal class DrivePlayer(
         }
         // iOS resumes through the source itself, as the web player does (see
         // [withStartFragment]). [resume] stays as the fallback and finds it already there.
-        // Through the relay while Formula's certificate is expired (see [playableVideoUrl]).
+        // Through the relay while Formula's certificate is expired (see [relayedMediaUrl]).
         // [sourceUrl] keeps Formula's own link for the retry and "Open in VLC".
-        val playable = playableVideoUrl(url)
+        val playable = relayedMediaUrl(url)
         video.src = if (isAppleMobile) withStartFragment(playable, saved) else playable
         if (play) playNow()
     }
@@ -510,7 +510,7 @@ internal class DrivePlayer(
                 return@launch
             }
             sourceUrl = url
-            video.src = playableVideoUrl(url)
+            video.src = relayedMediaUrl(url)
             if (wantsToPlay) {
                 video.play().catch {
                     Log.w("drive", "play() after retry refused", it)
