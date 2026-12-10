@@ -11,6 +11,7 @@ import ge.dakalebi.di.router
 import ge.dakalebi.di.toasts
 import ge.dakalebi.domain.model.Episode
 import ge.dakalebi.domain.model.WatchProgress
+import ge.dakalebi.domain.service.relayedMediaUrl
 import ge.dakalebi.i18n.S
 import ge.dakalebi.i18n.caps
 import ge.dakalebi.i18n.cased
@@ -53,7 +54,8 @@ fun Thumb(episode: Episode, fallbackLabel: (@Composable () -> Unit)? = null) {
     val url = episode.thumbnailUrl
 
     if (url != null && !failed) {
-        Img(src = url, alt = S.seasonAndEpisode(episode.seasonNumber, episode.episodeNumber)) {
+        // Through the relay while Formula's certificate is expired (see [relayedMediaUrl]).
+        Img(src = relayedMediaUrl(url), alt = S.seasonAndEpisode(episode.seasonNumber, episode.episodeNumber)) {
             attr("loading", "lazy")
             // Formula's CDN occasionally 404s a still; fall back to the gradient.
             addEventListener("error") { failed = true }
