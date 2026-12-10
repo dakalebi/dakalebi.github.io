@@ -22,6 +22,7 @@ import ge.dakalebi.domain.model.Setting
 import ge.dakalebi.domain.service.COMPACT_SCREEN_MAX_QUALITY
 import ge.dakalebi.domain.service.PlaybackFailure
 import ge.dakalebi.domain.service.defaultQualityLabel
+import ge.dakalebi.domain.service.playableVideoUrl
 import ge.dakalebi.domain.service.playbackFailure
 import ge.dakalebi.domain.service.retryUrl
 import ge.dakalebi.domain.service.vlcOpenUrl
@@ -444,7 +445,9 @@ fun WatchScreen(episodeId: String) {
                 // save while playing, and a changed src reloads the video. A quality
                 // switch changes the URL and does its own seek, so it gets no fragment.
                 val start = remember(episode.id) { url to savedSeconds }
-                val src = if (isAppleMobile && url == start.first) withStartFragment(url, start.second) else url
+                // Through the relay while Formula's certificate is expired (see [playableVideoUrl]).
+                val playable = playableVideoUrl(url)
+                val src = if (isAppleMobile && url == start.first) withStartFragment(playable, start.second) else playable
                 if (nativePlayer) {
                     NativeVideoPlayer(src = src, autoPlay = shouldAutoplay, events = events)
                 } else {
